@@ -4,10 +4,6 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
-    keymap-drawer = {
-      url = "github:caksoylar/keymap-drawer";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
@@ -15,13 +11,12 @@
       self,
       nixpkgs,
       flake-utils,
-      keymap-drawer,
     }:
     flake-utils.lib.eachDefaultSystem (
       system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-        kd = keymap-drawer.packages.${system}.default;
+        kd = pkgs.keymap-drawer;
       in
       {
         devShells.default = pkgs.mkShell {
@@ -41,6 +36,7 @@
             pkgs.resvg
           ];
           text = ''
+            mkdir -p docs
             keymap parse -z config/corne.keymap > docs/keymap.yaml
             keymap draw docs/keymap.yaml > docs/keymap.svg
             resvg --zoom 2 docs/keymap.svg docs/keymap.png
